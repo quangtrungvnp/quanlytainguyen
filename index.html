@@ -8,18 +8,15 @@
   <style>
     /* ── Nav collapse ── */
     .nav-sec-hdr {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px 4px;
-      cursor: pointer; user-select: none;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:10px 14px 4px;cursor:pointer;user-select:none;
     }
-    .nav-sec-hdr:hover { background: #f5f7fa; }
-    .nav-sec-label {
-      font-size: 10px; font-weight: 700; color: #aaa;
-      letter-spacing: 1.2px; text-transform: uppercase;
-    }
-    .nav-arrow { font-size: 9px; color: #bbb; transition: transform .2s; }
-    .nav-section-body { overflow: hidden; transition: max-height .25s ease; max-height: 600px; }
-    .nav-section-body.collapsed { max-height: 0; }
+    .nav-sec-hdr:hover{background:#f5f7fa}
+    .nav-sec-label{font-size:10px;font-weight:700;color:#aaa;letter-spacing:1.2px;text-transform:uppercase}
+    .nav-arrow{font-size:9px;color:#bbb;transition:transform .2s}
+    .nav-section-body{overflow:hidden;transition:max-height .25s ease;max-height:600px}
+    .nav-section-body.collapsed{max-height:0}
+
     /* ── Drag & drop cột ── */
     .col-drag-icon{font-size:10px;color:#aaa;margin-right:3px;cursor:grab}
     th[draggable="true"]{cursor:grab;user-select:none}
@@ -56,9 +53,7 @@
 </head>
 <body>
 
-<!-- ═══════════════════════════════════════════
-     SIDEBAR
-═══════════════════════════════════════════ -->
+<!-- SIDEBAR -->
 <div id="sidebar">
   <div class="sb-header">
     <div class="sb-logo">🌐</div>
@@ -84,17 +79,12 @@
   </div>
   <hr class="nav-divider">
 
-  <!-- Range nav — được build bởi app.js (có collapse) -->
   <div id="range-nav"></div>
 
-  <div class="sb-footer">
-    <div>v1.0 — 30/12/2026</div>
-  </div>
+  <div class="sb-footer">v1.0 — 30/12/2026</div>
 </div>
 
-<!-- ═══════════════════════════════════════════
-     MAIN
-═══════════════════════════════════════════ -->
+<!-- MAIN -->
 <div id="main">
   <div class="topbar">
     <div class="tb-left">
@@ -182,32 +172,32 @@
       </div>
     </div>
 
-    <!-- ── ALERTS ── -->
+    <!-- ALERTS -->
     <div class="page" id="page-alerts">
       <div class="card">
         <div class="card-hdr"><h3>⚠️ Danh sách cảnh báo & sự cố</h3></div>
         <div style="padding:16px;display:flex;flex-direction:column;gap:8px">
-          <div class="alert alert-danger">
-            🔴 <div><strong>Loop mạng:</strong> VLAN 1317 —
+          <div class="alert alert-danger">🔴
+            <div><strong>Loop mạng:</strong> VLAN 1317 —
             Interface <code>ae55.8129</code> và <code>ae55.8214</code> đã bị disable.</div>
           </div>
-          <div class="alert alert-warn">
-            ⚠️ <div><strong>Packet Loss:</strong> VLAN 1317 —
+          <div class="alert alert-warn">⚠️
+            <div><strong>Packet Loss:</strong> VLAN 1317 —
             CP Song Sang (005260767MEN).</div>
           </div>
-          <div class="alert alert-info">
-            ℹ️ <div>Hệ thống hoạt động bình thường. Không có sự cố nào khác.</div>
+          <div class="alert alert-info">ℹ️
+            <div>Hệ thống hoạt động bình thường. Không có sự cố nào khác.</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ── CATALOG ── -->
+    <!-- CATALOG -->
     <div class="page" id="page-catalog">
       <div class="cat-grid" id="cat-grid"></div>
     </div>
 
-    <!-- ── RANGE ── -->
+    <!-- RANGE -->
     <div class="page" id="page-range">
       <div class="range-hdr" id="range-hdr-bar">
         <div class="rh-icon">🌐</div>
@@ -237,6 +227,7 @@
           </div>
         </div>
 
+        <!-- Filter bar — nút Save ở CUỐI -->
         <div class="filter-bar">
           <button class="fbtn active" data-filter="all"
             onclick="TABLE.setFilter('all',this)">Tất cả (256)</button>
@@ -270,12 +261,10 @@
       </div>
     </div>
 
-  </div><!-- /content -->
-</div><!-- /main -->
+  </div>
+</div>
 
-<!-- ═══════════════════════════════════════════
-     MODAL — Sửa danh mục
-═══════════════════════════════════════════ -->
+<!-- MODAL — Danh mục -->
 <div class="modal-overlay" id="modal-overlay">
   <div class="modal">
     <h3 id="modal-title">Sửa danh mục</h3>
@@ -339,6 +328,5 @@
 <script src="./js/catalog.js"></script>
 <script src="./js/table.js"></script>
 <script src="./js/app.js"></script>
-
 </body>
 </html>

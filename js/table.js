@@ -236,7 +236,7 @@ const TABLE = {
     return '';
   },
 
-  // ── Event ─────────────────────────────────────────────
+  // ── Events ────────────────────────────────────────────
 
   onCell(el) {
     const { cidr, i, field } = el.dataset;
