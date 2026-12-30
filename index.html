@@ -139,6 +139,20 @@
   </div>
   <hr class="nav-divider">
 
+  <!-- ── THÔNG TIN ĐƯỜNG TRUYỀN ── -->
+  <div class="nav-sec-hdr" onclick="APP.toggleSection('link')">
+    <span class="nav-sec-label">Thông Tin Đường Truyền</span>
+    <span class="nav-arrow" id="nav-arrow-link">▶</span>
+  </div>
+  <div class="nav-section-body collapsed" id="nav-section-link">
+    <div class="nav-item" onclick="APP.showPage('link',this)">
+      <span class="nav-icon">🔗</span> Danh sách đường truyền
+    </div>
+    <div class="nav-item" onclick="APP.showPage('link',this)">
+      <span class="nav-icon">📈</span> Trạng thái kết nối
+    </div>
+  </div>
+
   <div class="sb-footer">v1.0 — 30/12/2026</div>
 </div>
 
@@ -339,6 +353,19 @@
       </div>
     </div>
 
+    <!-- ── ĐƯỜNG TRUYỀN (Coming Soon) ── -->
+    <div class="page" id="page-link">
+      <div class="card">
+        <div class="card-hdr"><h3>🔗 Thông tin đường truyền</h3></div>
+        <div class="coming-soon">
+          <div class="cs-icon">🔗</div>
+          <h2>Quản lý đường truyền</h2>
+          <p>Tính năng quản lý đường truyền đang được phát triển.<br>
+            Sẽ bao gồm: danh sách kênh truyền, nhà cung cấp, băng thông, trạng thái.</p>
+          <div class="cs-badge">🚧 Đang phát triển</div>
+        </div>
+      </div>
+    </div>
 
   </div><!-- /content -->
 </div><!-- /main -->

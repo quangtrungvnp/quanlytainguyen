@@ -22,6 +22,7 @@ const APP = {
       'catalog'   : { title:'⚙️ Danh mục hệ thống',       crumb:'Thông Tin Chung'      },
       'ip-local'  : { title:'🖥️ Địa chỉ IP Local',        crumb:'Địa Chỉ IP Local'     },
       'vlan'      : { title:'🔀 Thông tin VLAN',           crumb:'Thông Tin VLAN'       },
+      'link'      : { title:'🔗 Thông tin đường truyền',   crumb:'Đường Truyền'         },
     };
     const m = meta[id] || { title: id, crumb: '' };
     document.getElementById('page-title').textContent = m.title;
