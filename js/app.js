@@ -60,10 +60,39 @@ const APP = {
     document.getElementById('breadcrumb').innerHTML =
       `<span>Địa Chỉ IP Public</span> › ${r.cidr}.0/24`;
 
-    // Xóa badge chưa lưu khi chuyển dải
     document.getElementById('unsaved-badge').classList.remove('show');
 
     TABLE.render();
+  },
+
+  /** Toggle collapse section sidebar */
+  toggleSection(key) {
+    const body = document.getElementById('nav-section-' + key);
+    const icon = document.getElementById('nav-arrow-'   + key);
+    if (!body) return;
+    const collapsed = body.classList.toggle('collapsed');
+    if (icon) icon.textContent = collapsed ? '▶' : '▼';
+    // Lưu trạng thái
+    try {
+      const s = JSON.parse(localStorage.getItem('ipp_nav') || '{}');
+      s[key] = collapsed;
+      localStorage.setItem('ipp_nav', JSON.stringify(s));
+    } catch(e) {}
+  },
+
+  /** Khôi phục trạng thái collapse từ localStorage */
+  restoreNavState() {
+    try {
+      const s = JSON.parse(localStorage.getItem('ipp_nav') || '{}');
+      Object.keys(s).forEach(key => {
+        if (s[key]) {
+          const body = document.getElementById('nav-section-' + key);
+          const icon = document.getElementById('nav-arrow-'   + key);
+          if (body) body.classList.add('collapsed');
+          if (icon) icon.textContent = '▶';
+        }
+      });
+    } catch(e) {}
   },
 
   /** Cập nhật badge số IP đã dùng trên sidebar */
@@ -103,28 +132,41 @@ const APP = {
     toast('Không tìm thấy: ' + v, 'warn');
   },
 
-  /** Build menu sidebar dải IP */
+  /** Build menu sidebar dải IP (có collapse) */
   buildRangeNav() {
     const nav = document.getElementById('range-nav');
     if (!nav) return;
-    nav.innerHTML = CONFIG.RANGES.map((r, i) => {
+
+    // Header section có thể collapse
+    let html = `
+      <div class="nav-sec-hdr" onclick="APP.toggleSection('ip')">
+        <span class="nav-sec-label">Địa Chỉ IP Public</span>
+        <span class="nav-arrow" id="nav-arrow-ip">▼</span>
+      </div>
+      <div class="nav-section-body" id="nav-section-ip">
+    `;
+
+    CONFIG.RANGES.forEach((r, i) => {
       const used = countUsed(r.cidr);
-      return `<div class="nav-sub" id="nav-range-${i}"
+      html += `<div class="nav-sub" id="nav-range-${i}"
         onclick="APP.showRange('${r.cidr}', ${i})">
         <span class="ip-pill">${r.label}</span>
         <span class="ip-cnt">${used}</span>
       </div>`;
-    }).join('');
+    });
+
+    html += `</div>`;
+    nav.innerHTML = html;
   },
 
   /** Khởi tạo toàn bộ ứng dụng */
   init() {
-    initData();           // state.js — load localStorage + prefill
-    this.buildRangeNav(); // sidebar IP ranges
-    DASHBOARD.render();   // dashboard stats + table
-    console.log('✅ IP Planning Portal loaded —', new Date().toLocaleString('vi-VN'));
+    initData();
+    this.buildRangeNav();
+    this.restoreNavState();
+    DASHBOARD.render();
+    console.log('✅ IP Planning Portal loaded');
   },
 };
 
-// ── Khởi động khi DOM sẵn sàng ──
-document.addEventListener('DOMContentLoaded', () => APP.init());
+window.onload = function() { APP.init(); };

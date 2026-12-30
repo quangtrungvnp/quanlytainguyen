@@ -5,6 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IP Planning Portal — VNPT Media</title>
   <link rel="stylesheet" href="./css/style.css">
+  <style>
+    /* ── Nav collapse ── */
+    .nav-sec-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px 4px;
+      cursor: pointer; user-select: none;
+    }
+    .nav-sec-hdr:hover { background: #f5f7fa; }
+    .nav-sec-label {
+      font-size: 10px; font-weight: 700; color: #aaa;
+      letter-spacing: 1.2px; text-transform: uppercase;
+    }
+    .nav-arrow { font-size: 9px; color: #bbb; transition: transform .2s; }
+    .nav-section-body { overflow: hidden; transition: max-height .25s ease; max-height: 600px; }
+    .nav-section-body.collapsed { max-height: 0; }
+
     /* ── Import modal ── */
     .import-modal { width: 560px; max-width: 95vw; }
     .import-zone {
@@ -43,27 +59,26 @@
   </div>
 
   <div class="nav-sec">Tổng Quan</div>
-  <div class="nav-item active" data-page="dashboard" onclick="APP.showPage('dashboard',this)">
+  <div class="nav-item active" onclick="APP.showPage('dashboard',this)">
     <span class="nav-icon">🏠</span> Dashboard
   </div>
-  <div class="nav-item" data-page="alerts" onclick="APP.showPage('alerts',this)">
+  <div class="nav-item" onclick="APP.showPage('alerts',this)">
     <span class="nav-icon">⚠️</span> Cảnh báo &amp; Sự cố
     <span class="nav-badge" id="alert-badge">2</span>
   </div>
   <hr class="nav-divider">
 
   <div class="nav-sec">Thông Tin Chung</div>
-  <div class="nav-item" data-page="catalog" onclick="APP.showPage('catalog',this)">
+  <div class="nav-item" onclick="APP.showPage('catalog',this)">
     <span class="nav-icon">⚙️</span> Danh mục hệ thống
   </div>
   <hr class="nav-divider">
 
-  <div class="nav-sec">Địa Chỉ IP Public</div>
+  <!-- Range nav — được build bởi app.js (có collapse) -->
   <div id="range-nav"></div>
 
   <div class="sb-footer">
     <div>v1.0 — 30/12/2026</div>
-    <div id="sb-sync" style="margin-top:4px"></div>
   </div>
 </div>
 
