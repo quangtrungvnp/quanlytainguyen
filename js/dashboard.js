@@ -1,44 +1,53 @@
 /**
  * dashboard.js — Dashboard & thống kê tổng quan
- * ✏️  Sửa tại đây khi muốn thêm cột/thống kê mới
  */
 
 const DASHBOARD = {
 
-  /** Render bảng tổng quan các dải */
   render() {
+    this.updateStats();
+    this.renderTable();
+  },
+
+  /** Render bảng tổng quan các dải */
+  renderTable() {
     const tbody = document.getElementById('dash-tbody');
     if (!tbody) return;
+
+    if (!CONFIG || !CONFIG.RANGES || CONFIG.RANGES.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#aaa">
+        Không có dữ liệu</td></tr>`;
+      return;
+    }
 
     tbody.innerHTML = CONFIG.RANGES.map((r, idx) => {
       const used = countUsed(r.cidr);
       const res  = countReserved(r.cidr);
       const free = 256 - used - res;
-      const pct  = Math.round((used / 256) * 100);
 
       return `<tr>
         <td>
-          <span class="range-code" style="cursor:pointer;text-decoration:underline"
+          <span class="range-code"
+            style="cursor:pointer"
             onclick="APP.showRange('${r.cidr}', ${idx})">
             ${r.cidr}.0/24
           </span>
         </td>
         <td>${r.loc || '—'}</td>
         <td>${r.idc || '—'}</td>
-        <td style="text-align:center">256</td>
+        <td style="text-align:center;font-weight:600">256</td>
         <td style="text-align:center">
-          <span style="color:#1e8449;font-weight:700">${used || '—'}</span>
+          <span style="color:#1e8449;font-weight:700">${used}</span>
         </td>
         <td style="text-align:center">
           <span style="color:#27ae60;font-weight:700">${free}</span>
         </td>
         <td>
-          <span class="status-dot"></span>Active
+          <span class="status-dot"></span>
+          <span style="color:#27ae60;font-weight:600">Active</span>
         </td>
       </tr>`;
     }).join('');
-
-    this.updateStats();
   },
 
   /** Cập nhật 4 stat cards */
@@ -50,11 +59,10 @@ const DASHBOARD = {
     });
     const el1 = document.getElementById('dash-used');
     const el2 = document.getElementById('dash-res');
-    if (el1) el1.textContent = totalUsed || '0';
-    if (el2) el2.textContent = totalRes  || '0';
+    if (el1) el1.textContent = totalUsed;
+    if (el2) el2.textContent = totalRes;
   },
 
-  /** Làm mới dashboard (gọi từ nút Làm mới) */
   refresh() {
     this.render();
     toast('🔄 Đã làm mới dashboard', 'info');
