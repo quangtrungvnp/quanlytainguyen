@@ -1,8 +1,56 @@
 /**
- * table.js — Render & xử lý bảng IP + Import CSV
+ * table.js — Bảng IP: kéo thả cột, import, export
  */
 
 const TABLE = {
+
+  // ── Cấu hình cột — thay đổi thứ tự tại đây ──────────
+  _defaultCols: [
+    { key:'num',     label:'#',              width:'32px',    fixed:true  },
+    { key:'ip',      label:'IP Public',      width:'132px',   fixed:true  },
+    { key:'local',   label:'IP Local',       width:'130px',   fixed:false },
+    { key:'loc',     label:'Vị trí',         width:'158px',   fixed:false },
+    { key:'unit',    label:'Đơn vị quản lý', width:'146px',   fixed:false },
+    { key:'nat',     label:'Loại NAT',       width:'140px',   fixed:false },
+    { key:'service', label:'Dịch vụ',        width:'140px',   fixed:false },
+    { key:'status',  label:'Trạng thái',     width:'130px',   fixed:false },
+    { key:'note',    label:'Ghi chú',        width:'140px',   fixed:false },
+  ],
+
+  _cols: null,          // thứ tự hiện tại
+  _dragSrcIdx: null,    // drag & drop state
+  _importData: null,
+
+  /** Lấy cột hiện tại (từ localStorage hoặc default) */
+  getCols() {
+    if (this._cols) return this._cols;
+    try {
+      const saved = localStorage.getItem('ipp_col_order');
+      if (saved) {
+        const order = JSON.parse(saved);
+        // Rebuild từ order key
+        const map = Object.fromEntries(this._defaultCols.map(c => [c.key, c]));
+        const cols = order.map(k => map[k]).filter(Boolean);
+        // Thêm cột mới nếu có
+        this._defaultCols.forEach(c => { if (!cols.find(x => x.key === c.key)) cols.push(c); });
+        this._cols = cols;
+        return this._cols;
+      }
+    } catch(e) {}
+    this._cols = [...this._defaultCols];
+    return this._cols;
+  },
+
+  /** Lưu thứ tự cột */
+  saveCols() {
+    try {
+      localStorage.setItem('ipp_col_order', JSON.stringify(this.getCols().map(c => c.key)));
+    } catch(e) {}
+  },
+
+  // ══════════════════════════════════════════════════════
+  //  RENDER
+  // ══════════════════════════════════════════════════════
 
   render() {
     const cidr = STATE.currentRange;
@@ -10,7 +58,10 @@ const TABLE = {
     const tbody = document.getElementById('ip-tbody');
     if (!tbody) return;
 
+    this._renderHeader();
+
     let html = '', used = 0, free = 0, res = 0;
+    const cols = this.getCols();
 
     for (let i = 0; i < 256; i++) {
       const d = getRow(cidr, i);
@@ -27,37 +78,128 @@ const TABLE = {
       if (STATE.filter === 'reserved' && !isRes)  continue;
 
       if (STATE.search) {
-        const hay = [
-          cidr+'.'+i, d.local, d.loc,
-          d.unit, d.nat, d.service, d.status, d.note,
-        ].join(' ').toLowerCase();
+        const hay = [cidr+'.'+i, d.local, d.loc, d.unit, d.nat, d.service, d.status, d.note]
+          .join(' ').toLowerCase();
         if (!hay.includes(STATE.search)) continue;
       }
 
       const dirty  = STATE.dirty[cidr]?.has(String(i));
       const rowCls = this._rowClass(d.nat) + (dirty ? ' row-dirty' : '');
 
-      html += `<tr class="${rowCls}" id="tr-${i}">
-        <td class="ip-num">${i}</td>
-        <td class="ip-addr">${cidr}.${i}</td>
-        <td>${this._input('local', esc(d.local), cidr, i, 'local', '10.x.x.x')}</td>
-        <td>${this._locSelect(d.loc||'', cidr, i)}</td>
-        <td>${this._catSelect('unit',   d.unit||'',   cidr, i)}</td>
-        <td>${this._catSelect('nat',    d.nat||'',    cidr, i)}</td>
-        <td>${this._input('service', esc(d.service), cidr, i, 'service', 'Tên dịch vụ...')}</td>
-        <td>${this._catSelect('status', d.status||'', cidr, i)}</td>
-        <td>${this._input('note', esc(d.note), cidr, i, 'note', 'Ghi chú...')}</td>
-      </tr>`;
+      html += `<tr class="${rowCls}" id="tr-${i}">`;
+      cols.forEach(col => { html += this._renderCell(col, d, cidr, i); });
+      html += `</tr>`;
     }
 
     tbody.innerHTML = html ||
-      `<tr><td colspan="9" style="text-align:center;padding:24px;color:#aaa">
+      `<tr><td colspan="${cols.length}" style="text-align:center;padding:24px;color:#aaa">
         Không có dữ liệu phù hợp
       </td></tr>`;
 
     this._updateBadges(used, free, res);
     DASHBOARD.updateStats();
     APP.updateNavBadge(cidr, used);
+  },
+
+  /** Render thead với drag & drop */
+  _renderHeader() {
+    const thead = document.getElementById('ip-thead');
+    if (!thead) return;
+    const cols = this.getCols();
+
+    thead.innerHTML = `<tr>` + cols.map((col, idx) => {
+      const draggable = col.fixed ? '' : `draggable="true"
+        ondragstart="TABLE._dragStart(event,${idx})"
+        ondragover="TABLE._dragOver(event,${idx})"
+        ondrop="TABLE._drop(event,${idx})"
+        ondragend="TABLE._dragEnd()"`;
+      const cursor = col.fixed ? '' : 'cursor:grab';
+      const title  = col.fixed ? '' : `title="Kéo để đổi vị trí cột"`;
+      return `<th style="width:${col.width};${cursor}" ${draggable} ${title}
+        data-col-idx="${idx}" id="th-col-${col.key}">
+        ${col.fixed ? '' : '<span class="col-drag-icon">⠿</span>'}
+        ${col.label}
+      </th>`;
+    }).join('') + `</tr>`;
+  },
+
+  /** Render 1 ô theo key cột */
+  _renderCell(col, d, cidr, i) {
+    switch(col.key) {
+      case 'num':
+        return `<td class="ip-num">${i}</td>`;
+      case 'ip':
+        return `<td class="ip-addr">${cidr}.${i}</td>`;
+      case 'local':
+        return `<td>${this._input('local', esc(d.local), cidr, i, 'local', '10.x.x.x')}</td>`;
+      case 'loc':
+        return `<td>${this._locSelect(d.loc||'', cidr, i)}</td>`;
+      case 'unit':
+        return `<td>${this._catSelect('unit', d.unit||'', cidr, i)}</td>`;
+      case 'nat':
+        return `<td>${this._catSelect('nat', d.nat||'', cidr, i)}</td>`;
+      case 'service':
+        return `<td>${this._input('service', esc(d.service), cidr, i, 'service', 'Tên dịch vụ...')}</td>`;
+      case 'status':
+        return `<td>${this._catSelect('status', d.status||'', cidr, i)}</td>`;
+      case 'note':
+        return `<td>${this._input('note', esc(d.note), cidr, i, 'note', 'Ghi chú...')}</td>`;
+      default:
+        return `<td></td>`;
+    }
+  },
+
+  // ── Drag & Drop ───────────────────────────────────────
+
+  _dragStart(e, idx) {
+    this._dragSrcIdx = idx;
+    e.dataTransfer.effectAllowed = 'move';
+    e.target.closest('th').classList.add('col-dragging');
+  },
+
+  _dragOver(e, idx) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    // Highlight target
+    document.querySelectorAll('th.col-drag-over').forEach(el => el.classList.remove('col-drag-over'));
+    const th = e.target.closest('th');
+    if (th) th.classList.add('col-drag-over');
+  },
+
+  _drop(e, toIdx) {
+    e.preventDefault();
+    const fromIdx = this._dragSrcIdx;
+    if (fromIdx === null || fromIdx === toIdx) return;
+
+    const cols = this.getCols();
+    // Không cho kéo cột fixed
+    if (cols[fromIdx].fixed || cols[toIdx].fixed) {
+      toast('Không thể di chuyển cột cố định!', 'warn');
+      return;
+    }
+
+    // Hoán đổi vị trí
+    const tmp = cols[fromIdx];
+    cols.splice(fromIdx, 1);
+    cols.splice(toIdx, 0, tmp);
+
+    this.saveCols();
+    this.render();
+    toast('✅ Đã đổi vị trí cột', 'info');
+  },
+
+  _dragEnd() {
+    this._dragSrcIdx = null;
+    document.querySelectorAll('th.col-dragging, th.col-drag-over')
+      .forEach(el => el.classList.remove('col-dragging','col-drag-over'));
+  },
+
+  /** Reset về thứ tự mặc định */
+  resetCols() {
+    this._cols = [...this._defaultCols];
+    this.saveCols();
+    this.render();
+    toast('🔄 Đã reset thứ tự cột', 'info');
   },
 
   // ── Builders ──────────────────────────────────────────
@@ -367,6 +509,4 @@ const TABLE = {
     APP.updateNavBadge(cidr, countUsed(cidr));
     toast(`✅ Đã import ${updated} dòng vào ${cidr}.0/24`, 'success');
   },
-
-  _importData: null,
 };

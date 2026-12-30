@@ -20,6 +20,12 @@
     .nav-arrow { font-size: 9px; color: #bbb; transition: transform .2s; }
     .nav-section-body { overflow: hidden; transition: max-height .25s ease; max-height: 600px; }
     .nav-section-body.collapsed { max-height: 0; }
+    /* ── Drag & drop cột ── */
+    .col-drag-icon{font-size:10px;color:#aaa;margin-right:3px;cursor:grab}
+    th[draggable="true"]{cursor:grab;user-select:none}
+    th[draggable="true"]:hover{background:#1565c0}
+    th.col-dragging{opacity:.5;background:#0d47a1}
+    th.col-drag-over{background:#1976d2;border:2px dashed #fff}
 
     /* ── Import modal ── */
     .import-modal { width: 560px; max-width: 95vw; }
@@ -250,27 +256,20 @@
             placeholder="Tìm trong dải này..."
             oninput="TABLE.setSearch(this.value)">
           <div class="filter-actions">
+            <!-- Nút Reset cột -->
+            <button class="btn-reload" onclick="TABLE.resetCols()" title="Reset thứ tự cột">↺ Cột</button>
+            <!-- Import -->
             <button class="btn-import" onclick="TABLE.openImport()">📂 Import</button>
-            <button class="btn-save"   onclick="TABLE.saveRange()">💾 Lưu</button>
+            <!-- Export -->
             <button class="btn-export" onclick="TABLE.exportCSV()">📥 Xuất CSV</button>
+            <!-- Save — ở CUỐI CÙNG -->
+            <button class="btn-save" onclick="TABLE.saveRange()">💾 Lưu</button>
           </div>
         </div>
 
         <div class="tbl-scroll">
           <table class="iptbl">
-            <thead>
-              <tr>
-                <th style="width:32px;text-align:center">#</th>
-                <th style="width:132px">IP Public</th>
-                <th style="width:132px">IP Local</th>
-                <th style="width:160px">Vị trí</th>
-                <th style="width:148px">Đơn vị quản lý</th>
-                <th style="width:142px">Loại NAT</th>
-                <th style="min-width:140px">Dịch vụ</th>
-                <th style="width:132px">Trạng thái</th>
-                <th style="min-width:140px">Ghi chú</th>
-              </tr>
-            </thead>
+            <thead id="ip-thead"></thead>
             <tbody id="ip-tbody"></tbody>
           </table>
         </div>
