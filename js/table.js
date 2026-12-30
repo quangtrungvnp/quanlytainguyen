@@ -296,19 +296,16 @@ const TABLE = {
   exportCSV() {
     const cidr = STATE.currentRange;
     if (!cidr) { toast('Vui lòng chọn dải IP!', 'warn'); return; }
-
     const BOM = '\uFEFF';
     const hdr = 'STT,IP Public,IP Local,Vị trí,Đơn vị quản lý,Loại NAT,Dịch vụ,Trạng thái,Ghi chú\n';
     let rows = '';
     for (let i = 0; i < 256; i++) {
       const d = getRow(cidr, i);
-      rows += [
-        i, `${cidr}.${i}`,
-        d.local||'', d.loc||'', d.unit||'',
-        d.nat||'', d.service||'', d.status||'', d.note||'',
-      ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',') + '\n';
+      rows += [i,`${cidr}.${i}`,d.local||'',d.loc||'',d.unit||'',
+        d.nat||'',d.service||'',d.status||'',d.note||'']
+        .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',') + '\n';
     }
-    const blob = new Blob([BOM+hdr+rows], {type:'text/csv;charset=utf-8;'});
+    const blob = new Blob([BOM+hdr+rows],{type:'text/csv;charset=utf-8;'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `IP_${cidr.replace(/\./g,'_')}_${new Date().toISOString().slice(0,10)}.csv`;
