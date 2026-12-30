@@ -1,6 +1,5 @@
 /**
  * app.js — Điều hướng & khởi tạo ứng dụng
- * ✏️  Sửa tại đây khi muốn thêm trang mới
  */
 
 const APP = {
@@ -18,16 +17,15 @@ const APP = {
     STATE.currentRangeIdx = null;
 
     const meta = {
-      dashboard: { title: '🏠 Dashboard',           crumb: 'Tổng Quan'       },
-      alerts:    { title: '⚠️ Cảnh báo & Sự cố',   crumb: 'Tổng Quan'       },
-      catalog:   { title: '⚙️ Danh mục hệ thống',  crumb: 'Thông Tin Chung' },
+      dashboard: { title: '🏠 Dashboard',          crumb: 'Tổng Quan'       },
+      alerts:    { title: '⚠️ Cảnh báo & Sự cố',  crumb: 'Tổng Quan'       },
+      catalog:   { title: '⚙️ Danh mục hệ thống', crumb: 'Thông Tin Chung' },
     };
     const m = meta[id] || { title: id, crumb: '' };
     document.getElementById('page-title').textContent = m.title;
     document.getElementById('breadcrumb').innerHTML =
       `<span>${m.crumb}</span> › ${m.title}`;
 
-    // Render trang tương ứng
     if (id === 'catalog')   CATALOG.render();
     if (id === 'dashboard') DASHBOARD.render();
   },
@@ -60,7 +58,6 @@ const APP = {
     document.getElementById('breadcrumb').innerHTML =
       `<span>Địa Chỉ IP Public</span> › ${r.cidr}.0/24`;
 
-    // Xóa badge chưa lưu khi chuyển dải
     document.getElementById('unsaved-badge').classList.remove('show');
 
     TABLE.render();
@@ -122,12 +119,15 @@ const APP = {
 
   /** Khởi tạo toàn bộ ứng dụng */
   init() {
-    initData();           // state.js — load localStorage + prefill
-    this.buildRangeNav(); // sidebar IP ranges
-    DASHBOARD.render();   // dashboard stats + table
-    console.log('✅ IP Planning Portal loaded —', new Date().toLocaleString('vi-VN'));
+    initData();
+    this.buildRangeNav();
+    DASHBOARD.render();
+    console.log('✅ IP Planning Portal loaded');
   },
 };
 
-// ── Khởi động khi DOM sẵn sàng ──
-document.addEventListener('DOMContentLoaded', () => APP.init());
+// ── Khởi động — dùng window.onload thay vì DOMContentLoaded
+// để đảm bảo tất cả script đã load xong
+window.onload = function() {
+  APP.init();
+};
