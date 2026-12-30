@@ -1,10 +1,10 @@
 /**
- * app.js — Điều hướng & khởi tạo ứng dụng
+ * app.js — Điều hướng & khởi tạo
  */
 
 const APP = {
 
-  /** Hiển thị trang (dashboard / alerts / catalog) */
+  /** Hiển thị trang thông thường */
   showPage(id, el) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item, .nav-sub').forEach(n => n.classList.remove('active'));
@@ -17,20 +17,20 @@ const APP = {
     STATE.currentRangeIdx = null;
 
     const meta = {
-      dashboard: { title: '🏠 Dashboard',          crumb: 'Tổng Quan'       },
-      alerts:    { title: '⚠️ Cảnh báo & Sự cố',  crumb: 'Tổng Quan'       },
-      catalog:   { title: '⚙️ Danh mục hệ thống', crumb: 'Thông Tin Chung' },
+      'dashboard' : { title:'🏠 Dashboard',                crumb:'Tổng Quan'            },
+      'alerts'    : { title:'⚠️ Cảnh báo & Sự cố',        crumb:'Tổng Quan'            },
+      'catalog'   : { title:'⚙️ Danh mục hệ thống',       crumb:'Thông Tin Chung'      },
     };
     const m = meta[id] || { title: id, crumb: '' };
     document.getElementById('page-title').textContent = m.title;
-    document.getElementById('breadcrumb').innerHTML =
+    document.getElementById('breadcrumb').innerHTML   =
       `<span>${m.crumb}</span> › ${m.title}`;
 
     if (id === 'catalog')   CATALOG.render();
     if (id === 'dashboard') DASHBOARD.render();
   },
 
-  /** Hiển thị trang dải IP */
+  /** Hiển thị trang dải IP Public */
   showRange(cidr, idx) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item, .nav-sub').forEach(n => n.classList.remove('active'));
@@ -59,7 +59,6 @@ const APP = {
       `<span>Địa Chỉ IP Public</span> › ${r.cidr}.0/24`;
 
     document.getElementById('unsaved-badge').classList.remove('show');
-
     TABLE.render();
   },
 
@@ -70,7 +69,6 @@ const APP = {
     if (!body) return;
     const collapsed = body.classList.toggle('collapsed');
     if (icon) icon.textContent = collapsed ? '▶' : '▼';
-    // Lưu trạng thái
     try {
       const s = JSON.parse(localStorage.getItem('ipp_nav') || '{}');
       s[key] = collapsed;
@@ -78,7 +76,7 @@ const APP = {
     } catch(e) {}
   },
 
-  /** Khôi phục trạng thái collapse từ localStorage */
+  /** Khôi phục trạng thái collapse */
   restoreNavState() {
     try {
       const s = JSON.parse(localStorage.getItem('ipp_nav') || '{}');
@@ -101,7 +99,7 @@ const APP = {
     if (cnt) cnt.textContent = used;
   },
 
-  /** Tìm kiếm toàn cục từ topbar */
+  /** Tìm kiếm toàn cục */
   globalSearch(v) {
     if (!v || v.length < 2) return;
     const kw = v.toLowerCase();
@@ -110,10 +108,8 @@ const APP = {
       for (let i = 0; i < 256; i++) {
         const d = STATE.data[r.cidr]?.[i];
         if (!d) continue;
-        const hay = [
-          r.cidr + '.' + i, d.local, d.loc,
-          d.unit, d.nat, d.service, d.status, d.note,
-        ].join(' ').toLowerCase();
+        const hay = [r.cidr+'.'+i, d.local, d.loc, d.unit, d.nat, d.service, d.status, d.note]
+          .join(' ').toLowerCase();
         if (hay.includes(kw)) {
           this.showRange(r.cidr, ri);
           STATE.search = kw;
@@ -128,12 +124,11 @@ const APP = {
     toast('Không tìm thấy: ' + v, 'warn');
   },
 
-  /** Build menu sidebar dải IP (có collapse) */
+  /** Build menu sidebar — phần IP Public có collapse */
   buildRangeNav() {
     const nav = document.getElementById('range-nav');
     if (!nav) return;
 
-    // Header section có thể collapse
     let html = `
       <div class="nav-sec-hdr" onclick="APP.toggleSection('ip')">
         <span class="nav-sec-label">Địa Chỉ IP Public</span>
@@ -141,27 +136,25 @@ const APP = {
       </div>
       <div class="nav-section-body" id="nav-section-ip">
     `;
-
     CONFIG.RANGES.forEach((r, i) => {
       const used = countUsed(r.cidr);
       html += `<div class="nav-sub" id="nav-range-${i}"
-        onclick="APP.showRange('${r.cidr}', ${i})">
+        onclick="APP.showRange('${r.cidr}',${i})">
         <span class="ip-pill">${r.label}</span>
         <span class="ip-cnt">${used}</span>
       </div>`;
     });
-
     html += `</div>`;
     nav.innerHTML = html;
   },
 
-  /** Khởi tạo toàn bộ ứng dụng */
+  /** Khởi tạo */
   init() {
     initData();
     this.buildRangeNav();
     this.restoreNavState();
     DASHBOARD.render();
-    console.log('✅ IP Planning Portal loaded');
+    console.log('✅ Network Portal loaded');
   },
 };
 
