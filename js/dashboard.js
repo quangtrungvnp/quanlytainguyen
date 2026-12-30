@@ -9,27 +9,23 @@ const DASHBOARD = {
     this.renderTable();
   },
 
-  /** Render bảng tổng quan các dải */
   renderTable() {
     const tbody = document.getElementById('dash-tbody');
     if (!tbody) return;
-
-    if (!CONFIG || !CONFIG.RANGES || CONFIG.RANGES.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:20px;color:#aaa">
-        Không có dữ liệu</td></tr>`;
-      return;
-    }
 
     tbody.innerHTML = CONFIG.RANGES.map((r, idx) => {
       const used = countUsed(r.cidr);
       const res  = countReserved(r.cidr);
       const free = 256 - used - res;
+      const pct  = Math.round((used / 256) * 100);
+
+      // Progress bar width
+      const barW = Math.max(pct, 1);
 
       return `<tr>
         <td>
-          <span class="range-code"
-            style="cursor:pointer"
-            onclick="APP.showRange('${r.cidr}', ${idx})">
+          <span class="range-code" style="cursor:pointer"
+            onclick="APP.showRange('${r.cidr}',${idx})">
             ${r.cidr}.0/24
           </span>
         </td>
@@ -43,6 +39,14 @@ const DASHBOARD = {
           <span style="color:#27ae60;font-weight:700">${free}</span>
         </td>
         <td>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div style="flex:1;height:6px;background:#f0f0f0;border-radius:3px;min-width:60px">
+              <div style="width:${barW}%;height:100%;background:#27ae60;border-radius:3px;transition:width .3s"></div>
+            </div>
+            <span style="font-size:10px;color:#888;white-space:nowrap">${pct}%</span>
+          </div>
+        </td>
+        <td>
           <span class="status-dot"></span>
           <span style="color:#27ae60;font-weight:600">Active</span>
         </td>
@@ -50,17 +54,16 @@ const DASHBOARD = {
     }).join('');
   },
 
-  /** Cập nhật 4 stat cards */
   updateStats() {
     let totalUsed = 0, totalRes = 0;
     CONFIG.RANGES.forEach(r => {
       totalUsed += countUsed(r.cidr);
       totalRes  += countReserved(r.cidr);
     });
-    const el1 = document.getElementById('dash-used');
-    const el2 = document.getElementById('dash-res');
-    if (el1) el1.textContent = totalUsed;
-    if (el2) el2.textContent = totalRes;
+    const e1 = document.getElementById('dash-used');
+    const e2 = document.getElementById('dash-res');
+    if (e1) e1.textContent = totalUsed;
+    if (e2) e2.textContent = totalRes;
   },
 
   refresh() {

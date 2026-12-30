@@ -40,8 +40,18 @@
     .import-mode label {
       display: flex; align-items: center; gap: 6px;
       font-size: 12px; cursor: pointer; color: #444;
+    /* ── Dashboard table ── */
+    table.dtbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+    table.dtbl thead tr{background:#1a5fa8}
+    table.dtbl th{
+      color:#fff;padding:9px 12px;text-align:left;
+      font-weight:600;border-bottom:none;white-space:nowrap
     }
-    #import-preview { font-size: 12px; }
+    table.dtbl th:first-child{border-radius:6px 0 0 0}
+    table.dtbl th:last-child{border-radius:0 6px 0 0}
+    table.dtbl td{padding:9px 12px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+    table.dtbl tbody tr:hover td{background:#f0f7ff}
+    table.dtbl tbody tr:last-child td{border-bottom:none}
   </style>
 </head>
 <body>
@@ -103,7 +113,7 @@
 
   <div class="content">
 
-    <!-- ── DASHBOARD ── -->
+    <!-- DASHBOARD -->
     <div class="page active" id="page-dashboard">
       <div class="stats-grid">
         <div class="stat-card">
@@ -152,16 +162,21 @@
           <table class="dtbl">
             <thead>
               <tr>
-                <th>Dải IP Public</th>
-                <th>Vị trí</th>
-                <th>IDC</th>
-                <th style="text-align:center">Tổng IP</th>
-                <th style="text-align:center">Đã dùng</th>
-                <th style="text-align:center">Còn trống</th>
-                <th>Trạng thái</th>
+                <th style="width:160px">Dải IP Public</th>
+                <th style="width:180px">Vị trí</th>
+                <th style="width:160px">IDC</th>
+                <th style="width:80px;text-align:center">Tổng IP</th>
+                <th style="width:80px;text-align:center">Đã dùng</th>
+                <th style="width:90px;text-align:center">Còn trống</th>
+                <th style="width:120px">Sử dụng</th>
+                <th style="width:90px">Trạng thái</th>
               </tr>
             </thead>
-            <tbody id="dash-tbody"></tbody>
+            <tbody id="dash-tbody">
+              <tr><td colspan="8" style="text-align:center;padding:20px;color:#aaa">
+                Đang tải...
+              </td></tr>
+            </tbody>
           </table>
         </div>
       </div>
