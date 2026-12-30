@@ -86,13 +86,9 @@
      MAIN
 ═══════════════════════════════════════════ -->
 <div id="main">
-
-  <!-- TOPBAR -->
   <div class="topbar">
     <div class="tb-left">
-      <div class="breadcrumb" id="breadcrumb">
-        <span>Tổng Quan</span>
-      </div>
+      <div class="breadcrumb" id="breadcrumb"><span>Tổng Quan</span></div>
       <h1 id="page-title">🏠 Dashboard</h1>
     </div>
     <div class="tb-right">
@@ -105,10 +101,9 @@
     </div>
   </div>
 
-  <!-- CONTENT -->
   <div class="content">
 
-    <!-- ── PAGE: DASHBOARD ── -->
+    <!-- ── DASHBOARD ── -->
     <div class="page active" id="page-dashboard">
       <div class="stats-grid">
         <div class="stat-card">
@@ -137,7 +132,6 @@
         </div>
       </div>
 
-      <!-- Alerts -->
       <div class="alert alert-danger">
         🔴 <div><strong>Loop mạng:</strong> VLAN 1317 —
         Interface <code>ae55.8129</code> và <code>ae55.8214</code> đã bị disable.</div>
@@ -147,7 +141,6 @@
         CP Song Sang (005260767MEN).</div>
       </div>
 
-      <!-- Summary table -->
       <div class="card">
         <div class="card-hdr">
           <h3>📋 Tổng quan các dải IP</h3>
@@ -174,7 +167,7 @@
       </div>
     </div>
 
-    <!-- ── PAGE: ALERTS ── -->
+    <!-- ── ALERTS ── -->
     <div class="page" id="page-alerts">
       <div class="card">
         <div class="card-hdr"><h3>⚠️ Danh sách cảnh báo & sự cố</h3></div>
@@ -194,15 +187,13 @@
       </div>
     </div>
 
-    <!-- ── PAGE: CATALOG ── -->
+    <!-- ── CATALOG ── -->
     <div class="page" id="page-catalog">
       <div class="cat-grid" id="cat-grid"></div>
     </div>
 
-    <!-- ── PAGE: RANGE ── -->
+    <!-- ── RANGE ── -->
     <div class="page" id="page-range">
-
-      <!-- Range header bar -->
       <div class="range-hdr" id="range-hdr-bar">
         <div class="rh-icon">🌐</div>
         <div class="rh-info">
@@ -231,7 +222,6 @@
           </div>
         </div>
 
-        <!-- Filter bar -->
         <div class="filter-bar">
           <button class="fbtn active" data-filter="all"
             onclick="TABLE.setFilter('all',this)">Tất cả (256)</button>

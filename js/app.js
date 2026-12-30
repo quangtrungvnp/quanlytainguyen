@@ -1,6 +1,5 @@
 /**
  * app.js — Điều hướng & khởi tạo ứng dụng
- * ✏️  Sửa tại đây khi muốn thêm trang mới
  */
 
 const APP = {
@@ -18,16 +17,15 @@ const APP = {
     STATE.currentRangeIdx = null;
 
     const meta = {
-      dashboard: { title: '🏠 Dashboard',           crumb: 'Tổng Quan'       },
-      alerts:    { title: '⚠️ Cảnh báo & Sự cố',   crumb: 'Tổng Quan'       },
-      catalog:   { title: '⚙️ Danh mục hệ thống',  crumb: 'Thông Tin Chung' },
+      dashboard: { title: '🏠 Dashboard',          crumb: 'Tổng Quan'       },
+      alerts:    { title: '⚠️ Cảnh báo & Sự cố',  crumb: 'Tổng Quan'       },
+      catalog:   { title: '⚙️ Danh mục hệ thống', crumb: 'Thông Tin Chung' },
     };
     const m = meta[id] || { title: id, crumb: '' };
     document.getElementById('page-title').textContent = m.title;
     document.getElementById('breadcrumb').innerHTML =
       `<span>${m.crumb}</span> › ${m.title}`;
 
-    // Render trang tương ứng
     if (id === 'catalog')   CATALOG.render();
     if (id === 'dashboard') DASHBOARD.render();
   },
@@ -107,7 +105,6 @@ const APP = {
   globalSearch(v) {
     if (!v || v.length < 2) return;
     const kw = v.toLowerCase();
-
     for (let ri = 0; ri < CONFIG.RANGES.length; ri++) {
       const r = CONFIG.RANGES[ri];
       for (let i = 0; i < 256; i++) {
@@ -117,7 +114,6 @@ const APP = {
           r.cidr + '.' + i, d.local, d.loc,
           d.unit, d.nat, d.service, d.status, d.note,
         ].join(' ').toLowerCase();
-
         if (hay.includes(kw)) {
           this.showRange(r.cidr, ri);
           STATE.search = kw;
