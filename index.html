@@ -28,24 +28,18 @@
     th.col-drag-over{background:#1976d2;border:2px dashed #fff}
 
     /* ── Import modal ── */
-    .import-modal { width: 560px; max-width: 95vw; }
-    .import-zone {
-      border: 2px dashed #d0e4f7; border-radius: 8px;
-      padding: 20px; text-align: center;
-      background: #f8fbff; cursor: pointer; transition: all .2s;
-      margin-bottom: 12px;
-    }
-    .import-zone:hover { border-color: #1a5fa8; background: #eef4fb; }
-    .import-zone input[type=file] { display: none; }
-    .import-zone-icon { font-size: 28px; margin-bottom: 6px; }
-    .import-zone p { font-size: 12px; color: #888; margin-top: 4px; }
-    .import-mode {
-      display: flex; gap: 12px; margin-bottom: 12px;
-      background: #f7f9fc; border-radius: 8px; padding: 10px 14px;
-    }
-    .import-mode label {
-      display: flex; align-items: center; gap: 6px;
-      font-size: 12px; cursor: pointer; color: #444;
+    .import-modal{width:560px;max-width:95vw}
+    .import-zone{border:2px dashed #d0e4f7;border-radius:8px;padding:20px;
+      text-align:center;background:#f8fbff;cursor:pointer;transition:all .2s;margin-bottom:12px}
+    .import-zone:hover{border-color:#1a5fa8;background:#eef4fb}
+    .import-zone input[type=file]{display:none}
+    .import-zone-icon{font-size:28px;margin-bottom:6px}
+    .import-zone p{font-size:12px;color:#888;margin-top:4px}
+    .import-mode{display:flex;gap:12px;margin-bottom:12px;
+      background:#f7f9fc;border-radius:8px;padding:10px 14px}
+    .import-mode label{display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;color:#444}
+    #import-preview{font-size:12px}
+
     /* ── Dashboard table ── */
     table.dtbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
     table.dtbl thead tr{background:#1a5fa8}
@@ -304,56 +298,39 @@
   </div>
 </div>
 
-<!-- ═══════════════════════════════════════════
-     MODAL — Import CSV
-═══════════════════════════════════════════ -->
+<!-- MODAL — Import CSV -->
 <div class="modal-overlay" id="import-overlay">
   <div class="modal import-modal">
     <h3>📂 Import dữ liệu IP
       <span id="import-cidr-label"
         style="font-size:12px;font-weight:400;color:#888;margin-left:8px"></span>
     </h3>
-
-    <!-- Drop zone -->
     <div class="import-zone" onclick="document.getElementById('import-file').click()">
       <div class="import-zone-icon">📄</div>
       <strong style="font-size:13px">Chọn file CSV</strong>
       <p>Click để chọn hoặc kéo thả file vào đây</p>
       <p style="margin-top:4px;font-size:11px;color:#aaa">
-        Cột cần có: IP Public, IP Local, Vị trí, Đơn vị quản lý, Loại NAT, Dịch vụ, Trạng thái, Ghi chú
+        Cột cần có: IP Public, IP Local, Vị trí, Đơn vị, Loại NAT, Dịch vụ, Trạng thái, Ghi chú
       </p>
-      <input type="file" id="import-file" accept=".csv"
-        onchange="TABLE.previewCSV(this)">
+      <input type="file" id="import-file" accept=".csv" onchange="TABLE.previewCSV(this)">
     </div>
-
-    <!-- Mode -->
     <div class="import-mode">
       <strong style="font-size:12px;color:#555;margin-right:4px">Chế độ:</strong>
-      <label>
-        <input type="radio" name="import-mode" value="merge" checked>
-        Merge (giữ dữ liệu cũ, chỉ ghi đè ô có giá trị)
-      </label>
-      <label>
-        <input type="radio" name="import-mode" value="overwrite">
-        Overwrite (ghi đè toàn bộ)
-      </label>
+      <label><input type="radio" name="import-mode" value="merge" checked>
+        Merge (giữ dữ liệu cũ)</label>
+      <label><input type="radio" name="import-mode" value="overwrite">
+        Overwrite (ghi đè toàn bộ)</label>
     </div>
-
-    <!-- Preview -->
     <div id="import-preview"></div>
-
     <div class="modal-actions" style="margin-top:12px">
       <button class="btn-secondary" onclick="TABLE.closeImport()">Hủy</button>
       <button class="btn-primary" id="import-confirm-btn"
         style="display:none;background:#27ae60"
-        onclick="TABLE.confirmImport()">
-        ✅ Xác nhận Import
-      </button>
+        onclick="TABLE.confirmImport()">✅ Xác nhận Import</button>
     </div>
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script src="./js/config.js"></script>
