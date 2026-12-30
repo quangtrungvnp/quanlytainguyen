@@ -21,6 +21,7 @@ const APP = {
       'alerts'    : { title:'⚠️ Cảnh báo & Sự cố',        crumb:'Tổng Quan'            },
       'catalog'   : { title:'⚙️ Danh mục hệ thống',       crumb:'Thông Tin Chung'      },
       'ip-local'  : { title:'🖥️ Địa chỉ IP Local',        crumb:'Địa Chỉ IP Local'     },
+      'vlan'      : { title:'🔀 Thông tin VLAN',           crumb:'Thông Tin VLAN'       },
     };
     const m = meta[id] || { title: id, crumb: '' };
     document.getElementById('page-title').textContent = m.title;

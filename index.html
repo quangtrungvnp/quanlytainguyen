@@ -124,6 +124,21 @@
   </div>
   <hr class="nav-divider">
 
+  <!-- ── THÔNG TIN VLAN ── -->
+  <div class="nav-sec-hdr" onclick="APP.toggleSection('vlan')">
+    <span class="nav-sec-label">Thông Tin VLAN</span>
+    <span class="nav-arrow" id="nav-arrow-vlan">▶</span>
+  </div>
+  <div class="nav-section-body collapsed" id="nav-section-vlan">
+    <div class="nav-item" onclick="APP.showPage('vlan',this)">
+      <span class="nav-icon">🔀</span> Danh sách VLAN
+    </div>
+    <div class="nav-item" onclick="APP.showPage('vlan',this)">
+      <span class="nav-icon">🗺️</span> Sơ đồ VLAN
+    </div>
+  </div>
+  <hr class="nav-divider">
+
   <div class="sb-footer">v1.0 — 30/12/2026</div>
 </div>
 
@@ -305,6 +320,20 @@
           <h2>Quản lý IP Local</h2>
           <p>Tính năng quản lý địa chỉ IP Local đang được phát triển.<br>
             Sẽ bao gồm: quản lý subnet, phân vùng IP nội bộ theo site.</p>
+          <div class="cs-badge">🚧 Đang phát triển</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VLAN (Coming Soon) ── -->
+    <div class="page" id="page-vlan">
+      <div class="card">
+        <div class="card-hdr"><h3>🔀 Thông tin VLAN</h3></div>
+        <div class="coming-soon">
+          <div class="cs-icon">🔀</div>
+          <h2>Quản lý VLAN</h2>
+          <p>Tính năng quản lý VLAN đang được phát triển.<br>
+            Sẽ bao gồm: danh sách VLAN, mapping VLAN-IP, sơ đồ kết nối.</p>
           <div class="cs-badge">🚧 Đang phát triển</div>
         </div>
       </div>
