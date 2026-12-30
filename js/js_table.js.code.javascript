@@ -3,7 +3,7 @@
    ✏️  Sửa file này khi thêm cột mới hoặc thay đổi hiển thị
 ═══════════════════════════════════════════════════════════ */
 
-/* ── Build select dropdowns ───────────────────────────── */
+/* ── Build select: Vị trí ─────────────────────────────── */
 function _buildLocSelect(val, range, octet) {
   const opts = CONFIG.LOCATIONS.map(loc =>
     `<option value="${loc}"${loc === val ? ' selected' : ''}>${loc}</option>`
@@ -13,6 +13,7 @@ function _buildLocSelect(val, range, octet) {
   </select>`;
 }
 
+/* ── Build select: Catalog (unit / nat / status) ─────── */
 function _buildCatSelect(type, val, range, octet, field) {
   const opts = STATE.catalog[type].map(item =>
     `<option value="${item.name}"${item.name === val ? ' selected' : ''}>${item.name}</option>`
@@ -30,23 +31,25 @@ function renderTable() {
   const range  = STATE.currentRange;
   const filter = STATE.currentFilter;
   const search = STATE.currentSearch.toLowerCase();
-  let html = '', usedCount = 0, freeCount = 0;
+  let html = '', usedCount = 0, freeCount = 0, resCount = 0;
 
   for (let i = 0; i < 256; i++) {
     const d   = getRow(range, i);
     const ip  = `${range}.${i}`;
-    const used = !isFree(d.nat) && !isReserved(d.nat);
     const res  = isReserved(d.nat);
+    const used = !isFree(d.nat) && !res;
+    const free = isFree(d.nat) && !res;
 
     if (used) usedCount++;
-    if (!used && !res) freeCount++;
+    if (free) freeCount++;
+    if (res)  resCount++;
 
-    // Lọc theo filter
-    if (filter === 'used'     && (!used || res)) continue;
-    if (filter === 'free'     && (used  || res)) continue;
-    if (filter === 'reserved' && !res)           continue;
+    // ── Lọc theo filter ──
+    if (filter === 'used'     && !used) continue;
+    if (filter === 'free'     && !free) continue;
+    if (filter === 'reserved' && !res)  continue;
 
-    // Lọc theo search
+    // ── Lọc theo search ──
     if (search) {
       const hay = [ip, d.local, d.loc, d.nat, d.service, d.unit, d.status, d.note]
         .join(' ').toLowerCase();
@@ -56,94 +59,153 @@ function renderTable() {
     const isDirty = STATE.dirty[range]?.has(String(i));
     const rowId   = `row-${range.replace(/\./g, '-')}-${i}`;
 
+    // ── Xác định class row ──
+    let trClass = rowClass(d.nat);
+    if (isDirty) trClass += ' row-dirty';
+
     html += `
-      <tr class="${rowClass(d.nat)}${isDirty ? ' row-dirty' : ''}" id="${rowId}">
+      <tr class="${trClass}" id="${rowId}">
         <td class="ip-num">${i}</td>
         <td class="ip-addr">${ip}</td>
         <td>${_buildLocSelect(d.loc || '', range, i)}</td>
         <td>
-          <input class="ci local" value="${_esc(d.local)}" placeholder="10.x.x.x"
-            data-range="${range}" data-octet="${i}" data-field="local">
+          <input class="ci local"
+            value="${_esc(d.local)}"
+            placeholder="10.x.x.x"
+            data-range="${range}"
+            data-octet="${i}"
+            data-field="local">
         </td>
         <td>${_buildCatSelect('unit',   d.unit   || '', range, i, 'unit')}</td>
         <td>${_buildCatSelect('nat',    d.nat    || '', range, i, 'nat')}</td>
         <td>
-          <input class="ci" value="${_esc(d.service)}" placeholder="Tên dịch vụ..."
-            data-range="${range}" data-octet="${i}" data-field="service">
+          <input class="ci"
+            value="${_esc(d.service)}"
+            placeholder="Tên dịch vụ..."
+            data-range="${range}"
+            data-octet="${i}"
+            data-field="service">
         </td>
         <td>${_buildCatSelect('status', d.status || '', range, i, 'status')}</td>
         <td>
-          <input class="ci" value="${_esc(d.note)}" placeholder="Ghi chú..."
-            data-range="${range}" data-octet="${i}" data-field="note">
+          <input class="ci"
+            value="${_esc(d.note)}"
+            placeholder="Ghi chú..."
+            data-range="${range}"
+            data-octet="${i}"
+            data-field="note">
         </td>
       </tr>`;
   }
 
-  tbody.innerHTML = html || `
-    <tr><td colspan="9" style="text-align:center;padding:20px;color:#aaa">
-      Không có dữ liệu phù hợp
+  tbody.innerHTML = html ||
+    `<tr><td colspan="9" style="text-align:center;padding:24px;color:#aaa;font-size:13px">
+      Không có dữ liệu phù hợp với bộ lọc
     </td></tr>`;
 
-  // Gắn event delegation cho toàn bộ tbody
-  _bindTableEvents(tbody);
+  // ── Gắn event delegation ──
+  // Xóa listener cũ trước khi gắn mới
+  const newTbody = tbody.cloneNode(true);
+  tbody.parentNode.replaceChild(newTbody, tbody);
+  newTbody.addEventListener('change', _onCellChange);
+  newTbody.addEventListener('input',  _onCellChange);
 
-  // Cập nhật badge
-  document.getElementById('badge-used').textContent = usedCount + ' đã dùng';
-  document.getElementById('badge-free').textContent = freeCount + ' trống';
-
-  // Cập nhật dashboard
-  const k  = range.replace(/\./g, '-');
-  const se = document.getElementById('sum-'  + k);
-  const fe = document.getElementById('free-' + k);
-  if (se) se.textContent = usedCount;
-  if (fe) fe.innerHTML   = `<span style="color:#27ae60;font-weight:700">${freeCount}</span>`;
+  // ── Cập nhật badges ──
+  _updateRangeBadges(range, usedCount, freeCount, resCount);
   updateDashStats();
 }
 
-/* ── Event delegation cho input / select ─────────────── */
-function _bindTableEvents(tbody) {
-  // Dùng event delegation — 1 listener cho toàn bảng
-  tbody.addEventListener('change', _onCellChange);
-  tbody.addEventListener('input',  _onCellChange);
+/* ── Cập nhật badge đã dùng / trống ─────────────────── */
+function _updateRangeBadges(range, used, free, res) {
+  const bu = document.getElementById('badge-used');
+  const bf = document.getElementById('badge-free');
+  const br = document.getElementById('badge-reserved');
+  if (bu) bu.textContent = used + ' đã dùng';
+  if (bf) bf.textContent = free + ' trống';
+  if (br) br.textContent = res  + ' reserved';
+
+  // Cập nhật nút filter: hiển thị số lượng
+  document.querySelectorAll('.fbtn').forEach(btn => {
+    const f = btn.dataset.filter;
+    if (f === 'all')      btn.textContent = `Tất cả (256)`;
+    if (f === 'used')     btn.textContent = `✅ Đã dùng (${used})`;
+    if (f === 'free')     btn.textContent = `⬜ Còn trống (${free})`;
+    if (f === 'reserved') btn.textContent = `🔒 Reserved (${res})`;
+  });
+
+  // Cập nhật dashboard table
+  const k  = range.replace(/\./g, '-');
+  const se = document.getElementById('sum-'  + k);
+  const fe = document.getElementById('free-' + k);
+  if (se) se.textContent = used;
+  if (fe) fe.innerHTML   = `<span style="color:#27ae60;font-weight:700">${free}</span>`;
 }
 
+/* ── Xử lý thay đổi cell ─────────────────────────────── */
 function _onCellChange(e) {
   const el = e.target;
-  if (!el.dataset.range) return;
+  if (!el.dataset || !el.dataset.range) return;
+
   const { range, octet, field } = el.dataset;
   const val = el.value;
 
+  // Cập nhật state
   getRow(range, octet)[field] = val;
   markDirty(range, octet);
 
+  // Cập nhật class row (đổi màu nền theo NAT)
   const tr = document.getElementById(`row-${range.replace(/\./g, '-')}-${octet}`);
   if (tr) {
-    tr.className = rowClass(getRow(range, octet).nat) + ' row-dirty';
+    const currentNat = getRow(range, octet).nat;
+    tr.className = (rowClass(currentNat) + ' row-dirty').trim();
   }
 }
 
 /* ── Escape HTML ─────────────────────────────────────── */
 function _esc(str) {
-  return (str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 /* ── Export CSV ──────────────────────────────────────── */
 function exportCSV() {
-  if (!STATE.currentRange) return;
-  const range = STATE.currentRange;
-  const BOM   = '\uFEFF';
+  if (!STATE.currentRange) {
+    UI.toast('Vui lòng chọn một dải IP trước!', 'warn');
+    return;
+  }
+  const range  = STATE.currentRange;
+  const BOM    = '\uFEFF';
   const header = 'STT,IP Public,Vị trí,IP Local,Đơn vị quản lý,Loại NAT,Dịch vụ,Trạng thái,Ghi chú\n';
+
   let rows = '';
   for (let i = 0; i < 256; i++) {
     const d = getRow(range, i);
-    rows += [i, `${range}.${i}`, d.loc, d.local, d.unit, d.nat, d.service, d.status, d.note]
-      .map(v => `"${(v || '').replace(/"/g, '""')}"`)
-      .join(',') + '\n';
+    rows += [
+      i,
+      `${range}.${i}`,
+      d.loc     || '',
+      d.local   || '',
+      d.unit    || '',
+      d.nat     || '',
+      d.service || '',
+      d.status  || '',
+      d.note    || '',
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
   }
+
   const blob = new Blob([BOM + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
-  a.href     = URL.createObjectURL(blob);
-  a.download = `IP_${range.replace(/\./g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.href     = url;
+  a.download = `IP_Planning_${range.replace(/\./g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
   UI.toast('📥 Đã xuất CSV: ' + range + '.x', 'info');
 }
