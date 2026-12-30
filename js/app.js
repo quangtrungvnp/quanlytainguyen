@@ -107,14 +107,17 @@ const APP = {
   buildRangeNav() {
     const nav = document.getElementById('range-nav');
     if (!nav) return;
-    nav.innerHTML = CONFIG.RANGES.map((r, i) => {
+
+    let html = '';
+    CONFIG.RANGES.forEach((r, i) => {
       const used = countUsed(r.cidr);
-      return `<div class="nav-sub" id="nav-range-${i}"
+      html += `<div class="nav-sub" id="nav-range-${i}"
         onclick="APP.showRange('${r.cidr}', ${i})">
         <span class="ip-pill">${r.label}</span>
         <span class="ip-cnt">${used}</span>
       </div>`;
-    }).join('');
+    });
+    nav.innerHTML = html;
   },
 
   /** Khởi tạo toàn bộ ứng dụng */
