@@ -109,6 +109,20 @@
   <div id="range-nav"></div>
   <hr class="nav-divider">
 
+  <!-- ── ĐỊA CHỈ IP LOCAL ── -->
+  <div class="nav-sec-hdr" onclick="APP.toggleSection('local')">
+    <span class="nav-sec-label">Địa Chỉ IP Local</span>
+    <span class="nav-arrow" id="nav-arrow-local">▶</span>
+  </div>
+  <div class="nav-section-body collapsed" id="nav-section-local">
+    <div class="nav-item" onclick="APP.showPage('ip-local',this)">
+      <span class="nav-icon">🖥️</span> Quản lý IP Local
+    </div>
+    <div class="nav-item" onclick="APP.showPage('ip-local',this)">
+      <span class="nav-icon">📊</span> Thống kê subnet
+    </div>
+  </div>
+  <hr class="nav-divider">
 
   <div class="sb-footer">v1.0 — 30/12/2026</div>
 </div>
@@ -278,6 +292,20 @@
             <thead id="ip-thead"></thead>
             <tbody id="ip-tbody"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── IP LOCAL (Coming Soon) ── -->
+    <div class="page" id="page-ip-local">
+      <div class="card">
+        <div class="card-hdr"><h3>🖥️ Địa chỉ IP Local</h3></div>
+        <div class="coming-soon">
+          <div class="cs-icon">🖥️</div>
+          <h2>Quản lý IP Local</h2>
+          <p>Tính năng quản lý địa chỉ IP Local đang được phát triển.<br>
+            Sẽ bao gồm: quản lý subnet, phân vùng IP nội bộ theo site.</p>
+          <div class="cs-badge">🚧 Đang phát triển</div>
         </div>
       </div>
     </div>

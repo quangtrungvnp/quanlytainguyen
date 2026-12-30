@@ -20,6 +20,7 @@ const APP = {
       'dashboard' : { title:'🏠 Dashboard',                crumb:'Tổng Quan'            },
       'alerts'    : { title:'⚠️ Cảnh báo & Sự cố',        crumb:'Tổng Quan'            },
       'catalog'   : { title:'⚙️ Danh mục hệ thống',       crumb:'Thông Tin Chung'      },
+      'ip-local'  : { title:'🖥️ Địa chỉ IP Local',        crumb:'Địa Chỉ IP Local'     },
     };
     const m = meta[id] || { title: id, crumb: '' };
     document.getElementById('page-title').textContent = m.title;
